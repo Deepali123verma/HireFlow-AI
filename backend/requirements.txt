@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+pydantic-settings
+python-dotenv
+email-validator
+pandas
+python-multipart
+google-genai
+PyJWT
+pypdf
+python-docx
