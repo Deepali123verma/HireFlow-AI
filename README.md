@@ -193,6 +193,11 @@ Open the local URL displayed by Vite in your terminal.
 
 ---
 
+## Live Demo
+
+- **Frontend UI:** http://localhost:5173
+- **Backend API:** http://127.0.0.1:8000
+- **API Documentation:** http://127.0.0.1:8000/docs
 ## 🔄 Application Workflow
 
 1. The user logs into the application.
