@@ -165,12 +165,6 @@ http://127.0.0.1:8000
 http://127.0.0.1:8000/docs
 ```
 
-**📚 Alternative API Documentation (ReDoc):**
-
-```text
-http://127.0.0.1:8000/redoc
-```
-
 ### 6. ⚛️ Frontend Setup
 
 Open a separate terminal and navigate to the frontend directory:
