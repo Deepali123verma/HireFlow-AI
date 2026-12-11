@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import DashboardPage from './pages/DashboardPage';
 import JobsPage from './pages/JobsPage';
@@ -6,19 +6,45 @@ import CandidatesPage from './pages/CandidatesPage';
 import AssistantPage from './pages/AssistantPage';
 import CsvImportPage from './pages/CsvImportPage';
 import LoginPage from './pages/LoginPage';
-import { getCurrentUser } from './services/api';
+import {
+  getCurrentUser,
+  TOKEN_STORAGE_KEY,
+  UNAUTHORIZED_EVENT,
+  USER_STORAGE_KEY,
+} from './services/api';
 
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [user, setUser] = useState(() => {
-    const saved = sessionStorage.getItem('hireflow_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = sessionStorage.getItem(USER_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
-  const [authLoading, setAuthLoading] = useState(Boolean(sessionStorage.getItem('hireflow_access_token')));
+  const [authLoading, setAuthLoading] = useState(Boolean(sessionStorage.getItem(TOKEN_STORAGE_KEY)));
+  const [sessionNotice, setSessionNotice] = useState('');
+
+  const clearSession = useCallback(() => {
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    sessionStorage.removeItem(USER_STORAGE_KEY);
+    setUser(null);
+    setActivePage('dashboard');
+  }, []);
 
   useEffect(() => {
-    const token = sessionStorage.getItem('hireflow_access_token');
+    const handleUnauthorized = () => {
+      clearSession();
+      setSessionNotice('Your session has expired. Please sign in again.');
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+  }, [clearSession]);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem(TOKEN_STORAGE_KEY);
     if (!token) {
       setAuthLoading(false);
       return;
@@ -27,21 +53,28 @@ export default function App() {
     getCurrentUser()
       .then((currentUser) => {
         setUser(currentUser);
-        sessionStorage.setItem('hireflow_user', JSON.stringify(currentUser));
+        sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
       })
-      .catch(() => {
-        sessionStorage.removeItem('hireflow_access_token');
-        sessionStorage.removeItem('hireflow_user');
-        setUser(null);
+      .catch((error) => {
+        // Only drop the session when the backend rejects the token. Network errors
+        // (for example while the backend is waking up) keep the cached user.
+        if (error.status === 401 || !sessionStorage.getItem(USER_STORAGE_KEY)) {
+          clearSession();
+          if (error.status === 401) setSessionNotice('Your session has expired. Please sign in again.');
+          else setSessionNotice(error.message);
+        }
       })
       .finally(() => setAuthLoading(false));
-  }, []);
+  }, [clearSession]);
 
   const logout = () => {
-    sessionStorage.removeItem('hireflow_access_token');
-    sessionStorage.removeItem('hireflow_user');
-    setUser(null);
-    setActivePage('dashboard');
+    setSessionNotice('');
+    clearSession();
+  };
+
+  const handleLogin = (loggedInUser) => {
+    setSessionNotice('');
+    setUser(loggedInUser);
   };
 
   if (authLoading) {
@@ -49,7 +82,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginPage onLogin={setUser} />;
+    return <LoginPage onLogin={handleLogin} notice={sessionNotice} />;
   }
 
   const pageProps = { onMenu: () => setSidebarOpen(true), user };
