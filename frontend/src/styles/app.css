@@ -107,6 +107,12 @@ tbody tr:last-child td { border-bottom: 0; }
 .login-form input:focus { border-color: #8298d1; box-shadow: 0 0 0 3px #edf2ff; }
 .login-form .primary-button { width: 100%; min-height: 44px; }
 .login-error { margin: 0 0 14px; }
+.login-card .login-notice { margin: 0 0 14px; }
+.login-hint { margin: 0; color: #8290a5; font-size: 12px; text-align: center; }
+.login-switch { margin: 18px 0 0; color: #8290a5; font-size: 13px; text-align: center; }
+.link-button { padding: 0; border: 0; background: none; color: #1f3a8a; font: inherit; font-weight: 700; cursor: pointer; }
+.link-button:hover { text-decoration: underline; }
+.link-button:disabled { opacity: 0.6; cursor: not-allowed; }
 .logout-button { margin-left: auto; border: 0; background: transparent; color: #7d8998; cursor: pointer; font-size: 10px; }
 .logout-button:hover { color: #b42318; }
 .auth-loading { width: 100%; }
